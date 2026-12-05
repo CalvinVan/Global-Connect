@@ -225,6 +225,39 @@
     background: var(--action-strong-hover);
 }
 
+.profile-form-actions {
+    display: flex;
+    flex-shrink: 0;
+    gap: 12px;
+}
+
+.profile-cancel-button {
+    padding: 9px 17px;
+    border: 1px solid var(--input-border-strong);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.profile-cancel-button:hover:not(:disabled) {
+    background: var(--hover);
+}
+
+.profile-cancel-button:disabled {
+    border-color: var(--hairline-strong);
+    color: var(--text-muted);
+    cursor: default;
+}
+
+.profile-cancel-button:focus-visible,
+.profile-save-button:focus-visible {
+    outline: 2px solid var(--accent-ring);
+    outline-offset: 2px;
+}
+
 @media (max-width: 640px) {
     .layout {
         grid-template-columns: 150px 1fr;
