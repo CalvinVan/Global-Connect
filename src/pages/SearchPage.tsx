@@ -1,10 +1,12 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { FaUserCircle } from 'react-icons/fa'
 import Layout from '../components/Layout'
 import AddConnectionModal from '../components/AddConnectionModal'
 import ApplyJobModal from '../components/ApplyJobModal'
 import { addConnection, getAllConnections, isConnectionAdded } from '../connectionsStore'
 import { appendMessage } from '../messagesStore'
+import { slugify } from '../peopleStore'
 import './SearchPage.css'
 
 type SearchResult = {
@@ -60,10 +62,18 @@ function SearchPage() {
         <Layout>
             <ul className="search-results">
                 {results.map((result) => (
-                    <li key={result.id} className="search-row">
+                    <li key={result.id} className={result.kind === 'person' ? 'search-row search-row--person' : 'search-row'}>
                         <FaUserCircle className="search-avatar" aria-hidden="true" />
                         <div className="search-info">
-                            <p className="search-name">{result.name}</p>
+                            <p className="search-name">
+                                {result.kind === 'person'
+                                    ? (
+                                        <Link to={`/people/${slugify(result.name)}`} className="search-profile-link">
+                                            {result.name}
+                                        </Link>
+                                    )
+                                    : result.name}
+                            </p>
                             <p className="search-title">{result.title}</p>
                         </div>
                         <button
