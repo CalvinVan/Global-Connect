@@ -1,6 +1,8 @@
 import { useState, type ChangeEvent, type FormEvent } from "react"
 import { FaUserCircle } from "react-icons/fa"
+import { Link } from "react-router"
 import Layout, { useProfile } from "../components/Layout"
+import ProfileView from "../components/ProfileView"
 
 const MAX_NAME_LENGTH = 60
 const MAX_PERSON_NAME_LENGTH = 60
@@ -120,7 +122,8 @@ function ProfileForm() {
 
     return (
         <section className="profile-page">
-            <h1 className="profile-page-title">Your profile</h1>
+            <Link to="/profile" className="pv-back-link">Back to profile</Link>
+            <h1 className="profile-page-title">Edit your profile</h1>
             <p className="profile-page-intro">Personalize how you appear to your connections.</p>
             <form className="profile-form" onSubmit={handleSubmit}>
                 <div className="profile-picture-preview">
@@ -231,7 +234,37 @@ function ProfileForm() {
     )
 }
 
+function OwnProfile() {
+    const { profile } = useProfile()
+    const fullName = [profile.firstName, profile.lastName].map((part) => part.trim()).filter(Boolean).join(" ")
+
+    return (
+        <div className="pv-page">
+            <ProfileView
+                picture={profile.picture}
+                name={fullName || profile.name}
+                handle={profile.name}
+                headline={profile.title}
+                school={profile.school}
+                skills={profile.skills}
+                experiences={profile.experiences}
+                actions={<Link to="/profile/edit" className="pv-button">Edit Profile</Link>}
+            />
+        </div>
+    )
+}
+
+// /profile: your own profile, in the same layout other people see.
 function ProfilePage() {
+    return (
+        <Layout>
+            <OwnProfile />
+        </Layout>
+    )
+}
+
+// /profile/edit: the edit form (form logic unchanged).
+export function ProfileEditPage() {
     return (
         <Layout>
             <ProfileForm />

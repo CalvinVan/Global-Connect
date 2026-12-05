@@ -7,7 +7,7 @@ function Header() {
     const [query, setQuery] = useState<string>('')
     const navigate = useNavigate()
     const { pathname } = useLocation()
-    const alwaysHome = pathname === '/profile' || pathname === '/settings'
+    const alwaysHome = pathname.startsWith('/profile') || pathname === '/settings'
 
     function handleBack() {
         if (alwaysHome) navigate('/landing')

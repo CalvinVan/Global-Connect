@@ -7,7 +7,8 @@ import LandingPage from './LandingPage.tsx'
 import MessagePage from './pages/MessagePage.tsx'
 import ConnectionsPage from './pages/ConnectionsPage.tsx'
 import SearchPage from './pages/SearchPage.tsx'
-import ProfilePage from './pages/ProfilePage.tsx'
+import ProfilePage, { ProfileEditPage } from './pages/ProfilePage.tsx'
+import PersonProfilePage from './pages/PersonProfilePage.tsx'
 import SettingsPage from './pages/SettingsPage.tsx'
 import LoginPage from './pages/LoginPage.tsx'
 
@@ -26,6 +27,8 @@ createRoot(document.getElementById('root')!).render(
         <Route path="/messages" element={<MessagePage />} />
         <Route path="/search" element={<SearchPage />} />
         <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/profile/edit" element={<ProfileEditPage />} />
+        <Route path="/people/:slug" element={<PersonProfilePage />} />
         <Route path="/settings" element={<SettingsPage />} />
       </Routes>
     </BrowserRouter>

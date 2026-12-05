@@ -75,3 +75,44 @@
         font-size: 1.125rem;
     }
 }
+
+/* Person rows open the person's profile (stretched link on the name). Job rows are unchanged. */
+.search-row--person {
+    position: relative;
+    transition: background-color 120ms ease;
+}
+
+.search-row--person:hover,
+.search-row--person:focus-within {
+    background: var(--hover);
+}
+
+.search-profile-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.search-profile-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.search-row--person:hover .search-profile-link {
+    text-decoration: underline;
+}
+
+.search-profile-link:focus-visible {
+    outline: none;
+}
+
+.search-profile-link:focus-visible::after {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+}
+
+/* Keep the action button above the stretched link so it stays clickable. */
+.search-action {
+    position: relative;
+    z-index: 1;
+}

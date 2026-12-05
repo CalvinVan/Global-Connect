@@ -6,6 +6,7 @@ import { Link } from "react-router"
 import { useState } from "react"
 import Layout from "../components/Layout"
 import { getAllConnections } from "../connectionsStore"
+import { slugify } from "../peopleStore"
 
 function ConnectionsPage() {
     const [connections] = useState(() => getAllConnections())
@@ -19,10 +20,14 @@ function ConnectionsPage() {
                         <li key={connection.name} className="connection-row">
                             <FaUserCircle size={48} color="var(--icon-muted)" />
                             <div className="connection-info">
-                                <p className="connection-name">{connection.name}</p>
+                                <p className="connection-name">
+                                    <Link to={`/people/${slugify(connection.name)}`} className="connection-profile-link">
+                                        {connection.name}
+                                    </Link>
+                                </p>
                                 <p className="connection-title">{connection.title}</p>
                             </div>
-                            <Link to={`/messages?name=${encodeURIComponent(connection.name)}`}>
+                            <Link to={`/messages?name=${encodeURIComponent(connection.name)}`} className="connection-message-link">
                             <button className="message-button">
                                 <BsChatText size={26} />
                                 

@@ -1,0 +1,257 @@
+/* Shared profile layout: own profile (/profile) and other people (/people/:slug). */
+.pv-page {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 40px 32px 56px;
+}
+
+.pv {
+    overflow: hidden;
+    border: 1px solid var(--card-border);
+    border-radius: 0;
+    background: var(--surface);
+    box-shadow: var(--card-shadow);
+}
+
+/* The one bold move: a solid brand band, echoing the green sidebar. */
+.pv-band {
+    height: 96px;
+    background: var(--accent);
+}
+
+.pv-header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 8px 24px;
+    padding: 0 32px 28px;
+    border-bottom: 1px solid var(--hairline);
+}
+
+.pv-photo {
+    display: grid;
+    width: 128px;
+    height: 128px;
+    margin-top: -56px;
+    place-items: center;
+    overflow: hidden;
+    border: 5px solid var(--surface);
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    font-size: 118px;
+    line-height: 0;
+}
+
+.pv-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.pv-identity {
+    min-width: 0;
+    padding-top: 16px;
+}
+
+.pv-name {
+    margin: 0;
+    font-size: 1.875rem;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+
+.pv-handle {
+    margin: 4px 0 0;
+    color: var(--text-muted);
+    font-size: 0.9375rem;
+    overflow-wrap: anywhere;
+}
+
+.pv-headline {
+    margin: 10px 0 0;
+    font-size: 1.0625rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.pv-school {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 8px 0 0;
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+}
+
+.pv-school svg {
+    flex-shrink: 0;
+    color: var(--accent-text);
+}
+
+.pv-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-self: end;
+}
+
+/* Pill button for actions (e.g. Edit Profile), matching the app's --action pills. */
+.pv-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 22px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--action);
+    color: var(--on-accent);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.pv-button:hover {
+    background: var(--action-hover);
+}
+
+.pv-button:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+}
+
+.pv-section {
+    padding: 24px 32px;
+}
+
+.pv-section + .pv-section {
+    border-top: 1px solid var(--hairline);
+}
+
+.pv-section-heading {
+    margin: 0 0 14px;
+    font-size: 1.125rem;
+}
+
+.pv-skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pv-skill {
+    padding: 6px 14px;
+    border-radius: 0;
+    background: var(--accent-soft);
+    color: var(--status-text);
+    font-size: 0.9375rem;
+    font-weight: 500;
+}
+
+/* Experience entries sit on a thin rail with a dot per role. */
+.pv-experiences {
+    margin: 0;
+    padding: 0 0 0 20px;
+    border-left: 2px solid var(--hairline-strong);
+    list-style: none;
+}
+
+.pv-experience {
+    position: relative;
+    line-height: 1.45;
+}
+
+.pv-experience + .pv-experience {
+    margin-top: 14px;
+}
+
+.pv-experience::before {
+    content: "";
+    position: absolute;
+    top: 0.45em;
+    left: -27px;
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--surface);
+    border-radius: 50%;
+    background: var(--accent-text);
+}
+
+.pv-not-found {
+    padding: 40px 32px;
+    border: 1px solid var(--card-border);
+    border-radius: 0;
+    background: var(--surface);
+    box-shadow: var(--card-shadow);
+    text-align: center;
+}
+
+.pv-not-found h1 {
+    margin: 0 0 8px;
+    font-size: 1.5rem;
+}
+
+.pv-not-found p {
+    margin: 0 0 20px;
+    color: var(--text-secondary);
+}
+
+.pv-back-link {
+    display: inline-block;
+    margin-bottom: 16px;
+    color: var(--accent-text);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.pv-back-link:hover {
+    text-decoration: underline;
+}
+
+.pv-back-link:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+    .pv-page {
+        padding: 20px 12px 40px;
+    }
+
+    .pv-band {
+        height: 64px;
+    }
+
+    .pv-header {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 0 20px 20px;
+    }
+
+    .pv-photo {
+        width: 96px;
+        height: 96px;
+        margin-top: -48px;
+        font-size: 86px;
+    }
+
+    .pv-identity {
+        padding-top: 4px;
+    }
+
+    .pv-name {
+        font-size: 1.5rem;
+    }
+
+    .pv-actions {
+        align-self: start;
+    }
+
+    .pv-section {
+        padding: 20px;
+    }
+}
