@@ -57,6 +57,19 @@
     color: var(--text);
 }
 
+.message-attachments {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 8px 0 0;
+    padding-left: 18px;
+}
+
+.message-attachment {
+    color: inherit;
+    overflow-wrap: anywhere;
+}
+
 .message-bubble::after {
     position: absolute;
     bottom: -6px;

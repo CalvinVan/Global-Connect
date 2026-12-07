@@ -5,7 +5,7 @@ import Layout from '../components/Layout'
 import AddConnectionModal from '../components/AddConnectionModal'
 import ApplyJobModal from '../components/ApplyJobModal'
 import { addConnection, getAllConnections, isConnectionAdded } from '../connectionsStore'
-import { appendMessage } from '../messagesStore'
+import { appendMessage, type MessageAttachment } from '../messagesStore'
 import { slugify } from '../peopleStore'
 import './SearchPage.css'
 
@@ -42,11 +42,11 @@ function SearchPage() {
     )
     const [selected, setSelected] = useState<SearchResult | null>(null)
 
-    const markConnected = (id: number, text: string) => {
+    const markConnected = (id: number, text: string, attachments: MessageAttachment[]) => {
         const result = results.find((r) => r.id === id)
         if (result) {
+            appendMessage(result.name, 'me', text, [], attachments)
             addConnection({ name: result.name, title: result.title })
-            appendMessage(result.name, 'me', text, [])
         }
         setResults((previous) => previous.map((result) => (result.id === id ? { ...result, done: true } : result)))
     }
@@ -92,7 +92,7 @@ function SearchPage() {
             {selected?.kind === 'person' && (
                 <AddConnectionModal
                     name={selected.name}
-                    onSend={(text) => markConnected(selected.id, text)}
+                    onSend={(text, attachments) => markConnected(selected.id, text, attachments)}
                     onClose={() => setSelected(null)}
                 />
             )}
