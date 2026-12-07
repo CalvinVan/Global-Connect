@@ -39,6 +39,7 @@
   --action-strong: #258a4c;       /* form submit buttons */
   --action-strong-hover: #1d713d;
   --success-text: #1fae5b;
+  --error-text: #b42318;
   --accent-ring: #1fae5b;
   --status-text: #3a6046;
   --pill-bg: #3cfd6c;             /* header "Connections" pill */
@@ -84,6 +85,7 @@
   --action-strong: #26864e;
   --action-strong-hover: #1f7a45;
   --success-text: #5fd08e;
+  --error-text: #ff8a80;
   --accent-ring: #5fd08e;
   --status-text: #8fd6a9;
   --pill-bg: #2a7a4b;
