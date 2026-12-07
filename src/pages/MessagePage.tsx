@@ -66,6 +66,21 @@ function MessageThread({ name }: { name: string | null }) {
                 {messages.map((message) => (
                     <div key={message.id} className={`message-bubble ${message.sender}`}>
                         {message.text}
+                        {message.attachments && message.attachments.length > 0 && (
+                            <ul className="message-attachments">
+                                {message.attachments.map((attachment) => (
+                                    <li key={attachment.id}>
+                                        <a
+                                            className="message-attachment"
+                                            href={attachment.data}
+                                            download={attachment.fileName}
+                                        >
+                                            {attachment.fileName}
+                                        </a>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
                     </div>
                 ))}
                 <div ref={endRef} />
