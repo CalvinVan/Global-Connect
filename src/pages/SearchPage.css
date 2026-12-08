@@ -117,7 +117,6 @@
     z-index: 1;
 }
 
-/* Empty query / no matches. */
 .search-empty {
     margin: 0;
     padding: 32px 24px;
@@ -125,7 +124,6 @@
     color: var(--text-subtle);
 }
 
-/* Shown next to the name of someone already in your connections. */
 .search-badge {
     display: inline-block;
     margin-left: 12px;
@@ -138,7 +136,6 @@
     vertical-align: middle;
 }
 
-/* "Message" is a link styled like the action buttons. */
 .search-action--link {
     box-sizing: border-box;
     text-align: center;

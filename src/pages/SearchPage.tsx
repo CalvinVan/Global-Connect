@@ -20,8 +20,8 @@ type PersonResult = {
 type JobResult = {
     kind: 'job'
     key: string
-    name: string // company
-    title: string // role
+    name: string
+    title: string
     description: string
     applied: boolean
 }
@@ -45,7 +45,6 @@ function matches(query: string, ...fields: string[]): boolean {
     return fields.some((field) => field.toLowerCase().includes(needle))
 }
 
-/** People (with or without a profile, connections first), then jobs, filtered by the query. */
 function findResults(query: string): SearchResult[] {
     const people = new Map<string, PersonResult>()
     const addPerson = (name: string, title: string) => {
@@ -68,7 +67,6 @@ function SearchPage() {
     const [searchParams] = useSearchParams()
     const query = (searchParams.get('q') ?? '').trim()
 
-    // Bumped after a connection request or job application so results re-read the stores.
     const [, setRevision] = useState(0)
     const [appliedJobs, setAppliedJobs] = useState<Set<string>>(() => new Set())
     const [selected, setSelected] = useState<SearchResult | null>(null)

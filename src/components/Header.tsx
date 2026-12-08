@@ -7,7 +7,6 @@ function Header() {
     const navigate = useNavigate()
     const { pathname } = useLocation()
     const [searchParams] = useSearchParams()
-    // On the search page, keep what was searched for in the box.
     const [query, setQuery] = useState<string>(() => (pathname === '/search' ? searchParams.get('q') ?? '' : ''))
     const alwaysHome = pathname.startsWith('/profile') || pathname === '/settings'
 

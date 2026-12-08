@@ -125,7 +125,6 @@ const directory: Record<string, PersonProfile> = Object.fromEntries(
     people.map((person) => [slugify(person.name), { ...person, slug: slugify(person.name) }]),
 )
 
-/** Every person with a profile, for search. */
 export function getAllPeople(): PersonProfile[] {
     return Object.values(directory)
 }
