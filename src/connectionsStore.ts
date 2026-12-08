@@ -45,12 +45,20 @@ export function isConnectionAdded(name: string): boolean {
 }
 
 const seedConnections: Connection[] = [
-    { name: 'Chris Hansen', title: 'Hamburger Cheeseburger Bigmac Whopper' },
     { name: 'Atreya Ghosh', title: "Burger Flipper @ McDonald's" },
+    { name: 'Tom Holland', title: 'Actor' },
     { name: 'Zenidy Le', title: "Hostess @ Chili's" },
     { name: 'Leo dos Remedios', title: "Delivery Boy @ Domino's Pizza" },
+    { name: 'Calvin Van', title: 'Line Cook @ Waffle House' },
     { name: 'David Vu', title: 'Hostess @ Gen Korean BBQ' },
+    { name: 'Chris Hansen', title: 'TV Host @ Dateline NBC' },
 ]
+
+const TOP_CONNECTION_COUNT = 6
+
+export function getTopConnections(): Connection[] {
+    return seedConnections.slice(0, TOP_CONNECTION_COUNT)
+}
 
 export function getAllConnections(): Connection[] {
     const allConnections = [...seedConnections]
@@ -61,4 +69,9 @@ export function getAllConnections(): Connection[] {
         }
     }
     return allConnections
+}
+
+export function isConnected(name: string): boolean {
+    const wanted = name.toLowerCase()
+    return getAllConnections().some((c) => c.name.toLowerCase() === wanted)
 }
