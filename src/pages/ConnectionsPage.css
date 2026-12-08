@@ -36,14 +36,29 @@
 }
 
 .message-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
     color: var(--text);
     background: none;
     border: none;
+    border-radius: 50%;
     cursor: pointer;
+}
+
+.message-button:hover {
+    color: var(--focus);
+}
+
+.message-button:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
 }
 /* Whole row opens the person's profile (stretched link on the name). */
 .connection-row {
     position: relative;
+    cursor: pointer;
     transition: background-color 120ms ease;
 }
 

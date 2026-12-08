@@ -100,6 +100,7 @@
 /* Whole row opens the person's profile (stretched link on the name). */
 .dashboard-row {
     position: relative;
+    cursor: pointer;
     transition: background-color 120ms ease;
 }
 
@@ -130,4 +131,24 @@
 .dashboard-profile-link:focus-visible::after {
     outline: 2px solid var(--focus);
     outline-offset: -2px;
+}
+
+.dashboard-message-link {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    color: var(--text);
+    border-radius: 50%;
+}
+
+.dashboard-message-link:hover {
+    color: var(--focus);
+}
+
+.dashboard-message-link:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
 }

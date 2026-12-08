@@ -18,7 +18,7 @@ function ConnectionsPage() {
                 <ul className="connections-display">
                     {connections.map((connection) =>(
                         <li key={connection.name} className="connection-row">
-                            <FaUserCircle size={48} color="var(--icon-muted)" />
+                            <FaUserCircle size={48} color="var(--icon-muted)" aria-hidden="true" />
                             <div className="connection-info">
                                 <p className="connection-name">
                                     <Link to={`/people/${slugify(connection.name)}`} className="connection-profile-link">
@@ -27,11 +27,13 @@ function ConnectionsPage() {
                                 </p>
                                 <p className="connection-title">{connection.title}</p>
                             </div>
-                            <Link to={`/messages?name=${encodeURIComponent(connection.name)}`} className="connection-message-link">
-                            <button className="message-button">
-                                <BsChatText size={26} />
-                                
-                            </button>
+                            <Link
+                                to={`/messages?name=${encodeURIComponent(connection.name)}`}
+                                className="connection-message-link message-button"
+                                aria-label={`Message ${connection.name}`}
+                                title={`Message ${connection.name}`}
+                            >
+                                <BsChatText size={26} aria-hidden="true" />
                             </Link>
                         </li>
                         ))} 

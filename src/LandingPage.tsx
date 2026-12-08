@@ -1,6 +1,7 @@
 import "./LandingPage.css"
 
 import { FaUserCircle } from "react-icons/fa"
+import { BsChatText } from "react-icons/bs"
 import { Link } from "react-router"
 import Layout from "./components/Layout"
 import { slugify } from "./peopleStore"
@@ -32,6 +33,14 @@ function LandingPage() {
                                     </p>
                                     <p className="dashboard-title">{connection.title}</p>
                                 </div>
+                                <Link
+                                    to={`/messages?name=${encodeURIComponent(connection.name)}`}
+                                    className="dashboard-message-link"
+                                    aria-label={`Message ${connection.name}`}
+                                    title={`Message ${connection.name}`}
+                                >
+                                    <BsChatText size={26} aria-hidden="true" />
+                                </Link>
                             </li>
                         ))}
                     </ul>
