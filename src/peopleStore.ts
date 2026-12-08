@@ -44,7 +44,7 @@ const people: PersonData[] = [
         ],
     },
     {
-        name: 'Zendy Le',
+        name: 'Zenidy Le',
         headline: "Hostess @ Chili's",
         school: 'University of Texas at Dallas',
         skills: ['Hospitality', 'Scheduling', 'Spanish'],

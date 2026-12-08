@@ -49,7 +49,7 @@ export function isConnectionAdded(name: string): boolean {
 const seedConnections: Connection[] = [
     { name: 'Atreya Ghosh', title: "Burger Flipper @ McDonald's" },
     { name: 'Tom Holland', title: 'Actor' },
-    { name: 'Zendy Le', title: "Hostess @ Chili's" },
+    { name: 'Zenidy Le', title: "Hostess @ Chili's" },
     { name: 'Leo dos Remedios', title: "Delivery Boy @ Domino's Pizza" },
     { name: 'Calvin Van', title: 'Line Cook @ Waffle House' },
     { name: 'David Vu', title: 'Hostess @ Gen Korean BBQ' },
