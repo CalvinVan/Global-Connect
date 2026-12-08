@@ -26,6 +26,7 @@ function Sidebar({name, firstName, lastName, title, picture}: SideBarProps) {
             </div>
             <nav className="sidebar-nav">
                 <Link to="/profile" className="sidebar-nav-link">Profile</Link>
+                <Link to="/applications" className="sidebar-nav-link">My Applications</Link>
                 <button onClick={() => navigate('/settings')}>Settings</button>
                 <button onClick={() => navigate('/', { replace: true })}>Logout</button>
             </nav>

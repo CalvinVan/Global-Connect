@@ -141,3 +141,15 @@
     text-align: center;
     text-decoration: none;
 }
+
+.search-toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    padding: 12px 24px;
+    border-radius: 999px;
+    background: var(--action);
+    color: var(--on-accent);
+}

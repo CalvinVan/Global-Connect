@@ -40,7 +40,12 @@ export function addConnection(connection: Connection): void {
     }
 }
 
-export function isConnectionAdded(name: string): boolean {
+export function cancelConnection(name: string): void {
+    const remaining = getAddedConnections().filter((c) => c.name !== name)
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(remaining))
+}
+
+export function isPending(name: string): boolean {
     return getAddedConnections().some((c) => c.name === name)
 }
 
@@ -61,14 +66,7 @@ export function getTopConnections(): Connection[] {
 }
 
 export function getAllConnections(): Connection[] {
-    const allConnections = [...seedConnections]
-    for (const connection of getAddedConnections()) {
-        const alreadyAdded = allConnections.some((c) => c.name === connection.name)
-        if (!alreadyAdded) {
-            allConnections.push(connection)
-        }
-    }
-    return allConnections
+    return [...seedConnections]
 }
 
 export function isConnected(name: string): boolean {
