@@ -44,13 +44,24 @@ export function isConnectionAdded(name: string): boolean {
     return getAddedConnections().some((c) => c.name === name)
 }
 
+// The one shared list of the signed-in user's connections. The home page, the
+// Connections page and search all read names from here, so spellings stay in step.
 const seedConnections: Connection[] = [
-    { name: 'Chris Hansen', title: 'Hamburger Cheeseburger Bigmac Whopper' },
     { name: 'Atreya Ghosh', title: "Burger Flipper @ McDonald's" },
-    { name: 'Zenidy Le', title: "Hostess @ Chili's" },
+    { name: 'Tom Holland', title: 'Actor' },
+    { name: 'Zendy Le', title: "Hostess @ Chili's" },
     { name: 'Leo dos Remedios', title: "Delivery Boy @ Domino's Pizza" },
+    { name: 'Calvin Van', title: 'Line Cook @ Waffle House' },
     { name: 'David Vu', title: 'Hostess @ Gen Korean BBQ' },
+    { name: 'Chris Hansen', title: 'TV Host @ Dateline NBC' },
 ]
+
+const TOP_CONNECTION_COUNT = 6
+
+/** The connections featured on the home page: the first few of the shared list. */
+export function getTopConnections(): Connection[] {
+    return seedConnections.slice(0, TOP_CONNECTION_COUNT)
+}
 
 export function getAllConnections(): Connection[] {
     const allConnections = [...seedConnections]
@@ -61,4 +72,10 @@ export function getAllConnections(): Connection[] {
         }
     }
     return allConnections
+}
+
+/** Whether this name is in the user's connections (seeded or added this session), ignoring case. */
+export function isConnected(name: string): boolean {
+    const wanted = name.toLowerCase()
+    return getAllConnections().some((c) => c.name.toLowerCase() === wanted)
 }

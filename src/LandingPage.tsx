@@ -4,15 +4,9 @@ import { FaUserCircle } from "react-icons/fa"
 import { Link } from "react-router"
 import Layout from "./components/Layout"
 import { slugify } from "./peopleStore"
+import { getTopConnections } from "./connectionsStore"
 
-const connections = [
-    { id: 1, name: 'Atreya Ghosh', title: "Burger Flipper @ McDonald's" },
-    { id: 2, name: 'Tom Holland', title: 'Actor' },
-    { id: 3, name: 'Zendy Le', title: "Hostess @ Chili's" },
-    { id: 4, name: 'Leo dos Remedios', title: "Delivery Boy @ Domino's Pizza" },
-    { id: 5, name: 'Calvin Van', title: 'Line Cook @ Waffle House' },
-    { id: 6, name: 'David Vu', title: 'Hostess @ Gen Korean BBQ' },
-]
+const connections = getTopConnections()
 
 function LandingPage() {
     return (
@@ -28,7 +22,7 @@ function LandingPage() {
                     </h2>
                     <ul className="dashboard-connections">
                         {connections.map((connection) => (
-                            <li key={connection.id} className="dashboard-row">
+                            <li key={connection.name} className="dashboard-row">
                                 <FaUserCircle className="dashboard-avatar" aria-hidden="true" />
                                 <div className="dashboard-info">
                                     <p className="dashboard-name">

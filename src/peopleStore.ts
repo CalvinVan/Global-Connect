@@ -48,13 +48,6 @@ const people: PersonData[] = [
         headline: "Hostess @ Chili's",
         school: 'University of Texas at Dallas',
         skills: ['Hospitality', 'Scheduling', 'Spanish'],
-        experiences: [],
-    },
-    {
-        name: 'Zenidy Le',
-        headline: "Hostess @ Chili's",
-        school: 'University of Texas at Dallas',
-        skills: [],
         experiences: [
             "Host at Chili's Grill & Bar (2023 to present)",
             'Orientation Leader at UT Dallas',
@@ -131,6 +124,11 @@ const people: PersonData[] = [
 const directory: Record<string, PersonProfile> = Object.fromEntries(
     people.map((person) => [slugify(person.name), { ...person, slug: slugify(person.name) }]),
 )
+
+/** Every person with a profile, for search. */
+export function getAllPeople(): PersonProfile[] {
+    return Object.values(directory)
+}
 
 export function getPersonBySlug(slug: string): PersonProfile | null {
     const person = directory[slug]

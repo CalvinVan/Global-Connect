@@ -1,12 +1,14 @@
 import {MdSearch, MdOutlineHome, MdArrowBack} from 'react-icons/md'
 import { BsChatText } from 'react-icons/bs'
 import { useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 
 function Header() {
-    const [query, setQuery] = useState<string>('')
     const navigate = useNavigate()
     const { pathname } = useLocation()
+    const [searchParams] = useSearchParams()
+    // On the search page, keep what was searched for in the box.
+    const [query, setQuery] = useState<string>(() => (pathname === '/search' ? searchParams.get('q') ?? '' : ''))
     const alwaysHome = pathname.startsWith('/profile') || pathname === '/settings'
 
     function handleBack() {
