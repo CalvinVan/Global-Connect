@@ -1,8 +1,10 @@
-import { useState, type ChangeEvent, type FormEvent } from "react"
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react"
 import { FaUserCircle } from "react-icons/fa"
 import { Link } from "react-router"
-import Layout, { useProfile } from "../components/Layout"
+import { useBlocker } from "react-router"
+import Layout, { useProfile, type Profile } from "../components/Layout"
 import ProfileView from "../components/ProfileView"
+import DiscardChangesModal from "../components/DiscardChangesModal"
 
 const MAX_NAME_LENGTH = 60
 const MAX_PERSON_NAME_LENGTH = 60
@@ -40,17 +42,49 @@ function validateField(field: RequiredField, rawValue: string): string {
     }
 }
 
+type ProfileFormValues = {
+    name: string
+    firstName: string
+    lastName: string
+    title: string
+    picture: string
+    school: string
+    skills: string
+    experiences: string
+    resume: Profile["resume"]
+}
+
+function toFormValues(profile: Profile): ProfileFormValues {
+    return {
+        name: profile.name,
+        firstName: profile.firstName,
+        lastName: profile.lastName,
+        title: profile.title,
+        picture: profile.picture,
+        school: profile.school,
+        skills: profile.skills.join("\n"),
+        experiences: profile.experiences.join("\n"),
+        resume: profile.resume,
+    }
+}
+
+function isSameResume(a: Profile["resume"], b: Profile["resume"]) {
+    if (a === null || b === null) return a === b
+    return a.fileName === b.fileName && a.data === b.data
+}
+
 function ProfileForm() {
     const { profile, saveProfile } = useProfile()
-    const [name, setName] = useState(profile.name)
-    const [firstName, setFirstName] = useState(profile.firstName)
-    const [lastName, setLastName] = useState(profile.lastName)
-    const [title, setTitle] = useState(profile.title)
-    const [picture, setPicture] = useState(profile.picture)
-    const [school, setSchool] = useState(profile.school)
-    const [skills, setSkills] = useState(profile.skills.join("\n"))
-    const [experiences, setExperiences] = useState(profile.experiences.join("\n"))
-    const [resume, setResume] = useState(profile.resume)
+    const [baseline, setBaseline] = useState(() => toFormValues(profile))
+    const [name, setName] = useState(baseline.name)
+    const [firstName, setFirstName] = useState(baseline.firstName)
+    const [lastName, setLastName] = useState(baseline.lastName)
+    const [title, setTitle] = useState(baseline.title)
+    const [picture, setPicture] = useState(baseline.picture)
+    const [school, setSchool] = useState(baseline.school)
+    const [skills, setSkills] = useState(baseline.skills)
+    const [experiences, setExperiences] = useState(baseline.experiences)
+    const [resume, setResume] = useState(baseline.resume)
     const [message, setMessage] = useState("")
     const [errors, setErrors] = useState<FieldErrors>({})
 
@@ -82,6 +116,60 @@ function ProfileForm() {
         return error ? (
             <p id={`${FIELD_IDS[field]}-error`} className="profile-field-error">{error}</p>
         ) : null
+    }
+
+    const pictureInputRef = useRef<HTMLInputElement>(null)
+    const resumeInputRef = useRef<HTMLInputElement>(null)
+
+    const isDirty =
+        name !== baseline.name ||
+        firstName !== baseline.firstName ||
+        lastName !== baseline.lastName ||
+        title !== baseline.title ||
+        picture !== baseline.picture ||
+        school !== baseline.school ||
+        skills !== baseline.skills ||
+        experiences !== baseline.experiences ||
+        !isSameResume(resume, baseline.resume)
+
+    // In-app navigation (links, navigate(-1), back button) while there are unsaved edits
+    const blocker = useBlocker(({ currentLocation, nextLocation }) =>
+        isDirty && currentLocation.pathname !== nextLocation.pathname
+    )
+
+    // Reloading, closing the tab, or leaving the site while there are unsaved edits
+    useEffect(() => {
+        if (!isDirty) return
+        function handleBeforeUnload(event: BeforeUnloadEvent) {
+            event.preventDefault()
+            event.returnValue = ""
+        }
+        window.addEventListener("beforeunload", handleBeforeUnload)
+        return () => window.removeEventListener("beforeunload", handleBeforeUnload)
+    }, [isDirty])
+
+    function applyFormValues(values: ProfileFormValues) {
+        setName(values.name)
+        setFirstName(values.firstName)
+        setLastName(values.lastName)
+        setTitle(values.title)
+        setPicture(values.picture)
+        setSchool(values.school)
+        setSkills(values.skills)
+        setExperiences(values.experiences)
+        setResume(values.resume)
+    }
+
+    function clearFileInputs() {
+        if (pictureInputRef.current) pictureInputRef.current.value = ""
+        if (resumeInputRef.current) resumeInputRef.current.value = ""
+    }
+
+    function handleCancel() {
+        applyFormValues(baseline)
+        clearFileInputs()
+        setMessage("")
+        setErrors({})
     }
 
     function handlePictureChange(event: ChangeEvent<HTMLInputElement>) {
@@ -174,7 +262,10 @@ function ProfileForm() {
 
         try {
             saveProfile(updatedProfile)
-            setMessage("Profile saved.")
+            const savedValues = toFormValues(updatedProfile)
+            setBaseline(savedValues)
+            applyFormValues(savedValues)
+            setMessage("Profile updated")
         } catch {
             setMessage("Your profile could not be saved. Check your browser storage and try again.")
         }
@@ -194,12 +285,12 @@ function ProfileForm() {
                 </div>
                 <label className="profile-field">
                     Profile picture
-                    <input type="file" accept="image/*" onChange={handlePictureChange} />
+                    <input ref={pictureInputRef} type="file" accept="image/*" onChange={handlePictureChange} />
                     <span className="profile-field-hint">Image files up to 2 MB</span>
                 </label>
                 <label className="profile-field">
                     Resume
-                    <input type="file" accept="application/pdf,.pdf" onChange={handleResumeChange} />
+                    <input ref={resumeInputRef} type="file" accept="application/pdf,.pdf" onChange={handleResumeChange} />
                     <span className="profile-field-hint">PDF files up to 1 MB</span>
                     {resume && (
                         <span className="profile-resume">
@@ -299,9 +390,25 @@ function ProfileForm() {
                 </label>
                 <div className="profile-form-footer">
                     <p className="profile-form-message" role="status">{message}</p>
-                    <button className="profile-save-button" type="submit">Save changes</button>
+                    <div className="profile-form-actions">
+                        <button
+                            className="profile-cancel-button"
+                            type="button"
+                            onClick={handleCancel}
+                            disabled={!isDirty}
+                        >
+                            Cancel
+                        </button>
+                        <button className="profile-save-button" type="submit">Save changes</button>
+                    </div>
                 </div>
             </form>
+            {blocker.state === "blocked" && (
+                <DiscardChangesModal
+                    onKeepEditing={() => blocker.reset()}
+                    onDiscard={() => blocker.proceed()}
+                />
+            )}
         </section>
     )
 }
