@@ -59,6 +59,17 @@
     font-weight: 400;
 }
 
+.login-field input[aria-invalid="true"] {
+    border-color: var(--error-text);
+}
+
+.login-email-error {
+    margin: 0;
+    color: var(--error-text);
+    font-size: 0.9rem;
+    font-weight: 400;
+}
+
 .login-field input:focus-visible {
     outline: 2px solid var(--accent-text);
     outline-offset: 2px;

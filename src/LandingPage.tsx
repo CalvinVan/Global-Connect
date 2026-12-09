@@ -1,16 +1,13 @@
 import "./LandingPage.css"
 
 import { FaUserCircle } from "react-icons/fa"
+import { BsChatText } from "react-icons/bs"
+import { Link } from "react-router"
 import Layout from "./components/Layout"
+import { slugify } from "./peopleStore"
+import { getTopConnections } from "./connectionsStore"
 
-const connections = [
-    { id: 1, name: 'Atreya Ghosh', title: "Burger Flipper @ McDonald's" },
-    { id: 2, name: 'Tom Holland', title: 'Actor' },
-    { id: 3, name: 'Zendy Le', title: "Hostess @ Chili's" },
-    { id: 4, name: 'Leo dos Remedios', title: "Delivery Boy @ Domino's Pizza" },
-    { id: 5, name: 'Calvin Van', title: 'Line Cook @ Waffle House' },
-    { id: 6, name: 'David Vu', title: 'Hostess @ Gen Korean BBQ' },
-]
+const connections = getTopConnections()
 
 function LandingPage() {
     return (
@@ -26,12 +23,24 @@ function LandingPage() {
                     </h2>
                     <ul className="dashboard-connections">
                         {connections.map((connection) => (
-                            <li key={connection.id} className="dashboard-row">
+                            <li key={connection.name} className="dashboard-row">
                                 <FaUserCircle className="dashboard-avatar" aria-hidden="true" />
                                 <div className="dashboard-info">
-                                    <p className="dashboard-name">{connection.name}</p>
+                                    <p className="dashboard-name">
+                                        <Link to={`/people/${slugify(connection.name)}`} className="dashboard-profile-link">
+                                            {connection.name}
+                                        </Link>
+                                    </p>
                                     <p className="dashboard-title">{connection.title}</p>
                                 </div>
+                                <Link
+                                    to={`/messages?name=${encodeURIComponent(connection.name)}`}
+                                    className="dashboard-message-link"
+                                    aria-label={`Message ${connection.name}`}
+                                    title={`Message ${connection.name}`}
+                                >
+                                    <BsChatText size={26} aria-hidden="true" />
+                                </Link>
                             </li>
                         ))}
                     </ul>

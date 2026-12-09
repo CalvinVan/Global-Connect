@@ -9,18 +9,30 @@ type ApplyJobModalProps = {
     company: string
     role: string
     description: string
+    experience: string
+    pay: string
+    location: string
     connections: string[]
-    onApply: () => void
+    onApply: (resumeName: string, referral: string) => void
     onClose: () => void
 }
 
+const MAX_RESUME_SIZE = 5 * 1024 * 1024
+const RESUME_ERROR = 'Resume must be a PDF, DOC or DOCX under 5 MB'
 
-function ApplyJobModal({company, role, description, connections, onApply, onClose}: ApplyJobModalProps){
+function isValidResume(file: File): boolean {
+    const extension = file.name.split('.').pop()?.toLowerCase() ?? ''
+    return ['pdf', 'doc', 'docx'].includes(extension) && file.size <= MAX_RESUME_SIZE
+}
+
+function ApplyJobModal({company, role, description, experience, pay, location, connections, onApply, onClose}: ApplyJobModalProps){
     const dialogRef = useRef<HTMLDialogElement>(null)
     const [resume, setResume] = useState<File | null>(null) // this will store a resume that we can send in
     const [referral, setReferral] = useState('') //Store referral given to job
     const [applied, setApplied] = useState(false) // store state on whether to job as already been applied for
     const [resumeName, setResumeName] = useState('')
+    const [reviewing, setReviewing] = useState(false)
+    const [resumeError, setResumeError] = useState('')
     const { profile } = useProfile()
 
     // showModal() makes the rest of the page unclickable while the popup is open
@@ -41,20 +53,30 @@ function ApplyJobModal({company, role, description, connections, onApply, onClos
     }
 
     const handleResumeChange = (event: ChangeEvent<HTMLInputElement>) => {
-        setResume(event.target.files?.[0] ?? null)
+        const file = event.target.files?.[0] ?? null
+        setResume(file)
+        setResumeError(file && !isValidResume(file) ? RESUME_ERROR : '')
     }
 
     const submitApplication = () => {
         if (!resume) return
-        onApply()
+        if (!isValidResume(resume)) {
+            setResumeError(RESUME_ERROR)
+            return
+        }
         setResumeName(resume.name)
-        setApplied(true)
+        setReviewing(true)
     }
 
     const quickApply = () => {
         if (!profile.resume) return
-        onApply()
         setResumeName(profile.resume.fileName)
+        setReviewing(true)
+    }
+
+    const confirmApplication = () => {
+        onApply(resumeName, referral)
+        setReviewing(false)
         setApplied(true)
     }
 
@@ -91,6 +113,21 @@ function ApplyJobModal({company, role, description, connections, onApply, onClos
                     <button type="button" className= "modal-action" onClick={onClose}> Close </button>
 
                 </div>
+            ) : reviewing ? (
+                <div className="modal-success">
+                    <p className="modal-label">Review your application</p>
+                    <p><strong>Job:</strong> {role} at {company}</p>
+                    <p><strong>Resume:</strong> {resumeName}</p>
+                    <p><strong>Referral:</strong> {referral || 'None'}</p>
+                    <div className="modal-buttons">
+                        <button type="button" className="modal-action" onClick={() => setReviewing(false)}>
+                            Back
+                        </button>
+                        <button type="button" className="modal-action" onClick={confirmApplication}>
+                            Confirm application
+                        </button>
+                    </div>
+                </div>
             ) : (
                 <>
                 <div>
@@ -98,10 +135,16 @@ function ApplyJobModal({company, role, description, connections, onApply, onClos
                     <p className="modal-description">{description}</p>
                 </div>
 
+                <p className="modal-company"><strong>Experience level:</strong> {experience}</p>
+                <p className="modal-company"><strong>Pay:</strong> {pay}</p>
+                <p className="modal-company"><strong>Location:</strong> {location}</p>
+
                 <label className= "modal-field">
                     Resume
                     <input type="file" accept=".pdf,.doc,.docx" onChange={handleResumeChange} />
                 </label>
+                <p className="modal-hint">PDF, DOC or DOCX, up to 5 MB.</p>
+                {resumeError && <p className="connection-attachment-error" role="alert">{resumeError}</p>}
 
                 <label className= "modal-field">
                     Referral (optional)

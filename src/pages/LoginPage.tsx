@@ -5,23 +5,42 @@ import { Link, useNavigate } from "react-router"
 import { BsGlobe } from "react-icons/bs"
 import { MdVisibility, MdVisibilityOff } from "react-icons/md"
 
+const EMAIL_PATTERN = /^[^\s@]+@(?:[^\s@.]+\.)+[^\s@.]+$/
+const EMAIL_ERROR = "Enter a valid email address"
+
 function LoginPage() {
     const navigate = useNavigate()
     const [email, setEmail] = useState<string>('')
     const [password, setPassword] = useState<string>('')
     const [showPassword, setShowPassword] = useState<boolean>(false)
     const [message, setMessage] = useState<string>('')
+    const [emailError, setEmailError] = useState<string>('')
+
+    function validateEmail(value: string) {
+        const trimmedEmail = value.trim()
+        const isValid = !trimmedEmail || EMAIL_PATTERN.test(trimmedEmail)
+        setEmailError(isValid ? '' : EMAIL_ERROR)
+        return isValid
+    }
 
     function handleLogin(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()
         const trimmedEmail = email.trim()
+        setEmail(trimmedEmail)
+
+        if (trimmedEmail && !validateEmail(trimmedEmail)) {
+            setMessage('')
+            return
+        }
 
         if (!trimmedEmail || !password) {
+            setEmailError('')
             setMessage("Enter your email and password to log in.")
             return
         }
 
         // TODO: replace with a real authentication request once the backend exists
+        setEmailError('')
         setMessage('')
         navigate('/landing')
     }
@@ -38,16 +57,35 @@ function LoginPage() {
                 <h2 className="login-title">Log in</h2>
                 <p className="login-intro">Welcome back. Log in to see your connections.</p>
 
-                <label className="login-field">
-                    Email
+                <div className="login-field">
+                    <label htmlFor="login-email">Email</label>
                     <input
+                        id="login-email"
                         type="email"
                         placeholder="you@example.com"
                         autoComplete="email"
                         value={email}
-                        onChange={(event) => setEmail(event.target.value)}
+                        onChange={(event) => {
+                            const value = event.target.value
+                            setEmail(value)
+                            if (emailError && validateEmail(value)) {
+                                setEmailError('')
+                            }
+                        }}
+                        onBlur={(event) => {
+                            const trimmedEmail = event.currentTarget.value.trim()
+                            setEmail(trimmedEmail)
+                            validateEmail(trimmedEmail)
+                        }}
+                        aria-invalid={Boolean(emailError)}
+                        aria-describedby={emailError ? "login-email-error" : undefined}
                     />
-                </label>
+                    {emailError && (
+                        <p id="login-email-error" className="login-email-error" role="alert">
+                            {emailError}
+                        </p>
+                    )}
+                </div>
 
                 <label className="login-field">
                     Password

@@ -40,25 +40,36 @@ export function addConnection(connection: Connection): void {
     }
 }
 
-export function isConnectionAdded(name: string): boolean {
+export function cancelConnection(name: string): void {
+    const remaining = getAddedConnections().filter((c) => c.name !== name)
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(remaining))
+}
+
+export function isPending(name: string): boolean {
     return getAddedConnections().some((c) => c.name === name)
 }
 
 const seedConnections: Connection[] = [
-    { name: 'Chris Hansen', title: 'Hamburger Cheeseburger Bigmac Whopper' },
     { name: 'Atreya Ghosh', title: "Burger Flipper @ McDonald's" },
+    { name: 'Tom Holland', title: 'Actor' },
     { name: 'Zenidy Le', title: "Hostess @ Chili's" },
     { name: 'Leo dos Remedios', title: "Delivery Boy @ Domino's Pizza" },
+    { name: 'Calvin Van', title: 'Line Cook @ Waffle House' },
     { name: 'David Vu', title: 'Hostess @ Gen Korean BBQ' },
+    { name: 'Chris Hansen', title: 'TV Host @ Dateline NBC' },
 ]
 
+const TOP_CONNECTION_COUNT = 6
+
+export function getTopConnections(): Connection[] {
+    return seedConnections.slice(0, TOP_CONNECTION_COUNT)
+}
+
 export function getAllConnections(): Connection[] {
-    const allConnections = [...seedConnections]
-    for (const connection of getAddedConnections()) {
-        const alreadyAdded = allConnections.some((c) => c.name === connection.name)
-        if (!alreadyAdded) {
-            allConnections.push(connection)
-        }
-    }
-    return allConnections
+    return [...seedConnections]
+}
+
+export function isConnected(name: string): boolean {
+    const wanted = name.toLowerCase()
+    return getAllConnections().some((c) => c.name.toLowerCase() === wanted)
 }

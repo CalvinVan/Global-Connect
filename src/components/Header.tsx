@@ -1,13 +1,13 @@
-import {MdSearch, MdOutlineHome, MdArrowBack} from 'react-icons/md'
-import { BsChatText } from 'react-icons/bs'
+import {MdSearch, MdOutlineHome, MdArrowBack, MdPeopleOutline} from 'react-icons/md'
 import { useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 
 function Header() {
-    const [query, setQuery] = useState<string>('')
     const navigate = useNavigate()
     const { pathname } = useLocation()
-    const alwaysHome = pathname === '/profile' || pathname === '/settings'
+    const [searchParams] = useSearchParams()
+    const [query, setQuery] = useState<string>(() => (pathname === '/search' ? searchParams.get('q') ?? '' : ''))
+    const alwaysHome = pathname.startsWith('/profile') || pathname === '/settings'
 
     function handleBack() {
         if (alwaysHome) navigate('/landing')
@@ -44,11 +44,17 @@ function Header() {
             </form>
 
             <nav className="header-icons" aria-label="Primary">
-                <Link to="/landing" className="home-link" aria-label="Home">
+                <Link to="/landing" className="home-link" aria-label="Home" title="Home">
                     <MdOutlineHome size={32} />
                 </Link>
-                <Link to="/connections" className="home-link" aria-label="Connections">
-                    <BsChatText size={26} />
+                <Link
+                    to="/connections"
+                    className="home-link"
+                    aria-label="Connections"
+                    title="Connections"
+                    aria-current={pathname === '/connections' ? 'page' : undefined}
+                >
+                    <MdPeopleOutline size={30} aria-hidden="true" />
                 </Link>
             </nav>
         </header>
