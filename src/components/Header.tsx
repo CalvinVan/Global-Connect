@@ -19,7 +19,10 @@ function Header() {
         event.preventDefault()
         const trimmed = query.trim()
         // a blank search lists everyone, so it still navigates
-        navigate(trimmed ? `/search?q=${encodeURIComponent(trimmed)}` : '/search')
+        const target = trimmed ? `/search?q=${encodeURIComponent(trimmed)}` : '/search'
+        // searching again from the results page replaces that entry, so Back
+        // returns to the page you came from instead of stepping through old searches
+        navigate(target, { replace: pathname === '/search' })
     }
 
     return(
