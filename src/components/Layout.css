@@ -174,27 +174,6 @@
     outline-offset: 2px;
 }
 
-.profile-field input[aria-invalid="true"] {
-    border-color: var(--error-text);
-}
-
-.profile-field-error {
-    margin: 0;
-    color: var(--error-text);
-    font-size: 0.9rem;
-    font-weight: 400;
-}
-
-.required-mark {
-    color: var(--error-text);
-}
-
-.profile-required-note {
-    margin: 0;
-    color: var(--text-secondary);
-    font-size: 0.85rem;
-}
-
 .profile-field-hint {
     color: var(--text-secondary);
     font-size: 0.85rem;
