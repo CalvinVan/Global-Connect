@@ -18,8 +18,8 @@ function Header() {
     function handleSearch(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault()
         const trimmed = query.trim()
-        if (!trimmed) return
-        navigate(`/search?q=${encodeURIComponent(trimmed)}`)
+        // a blank search lists everyone, so it still navigates
+        navigate(trimmed ? `/search?q=${encodeURIComponent(trimmed)}` : '/search')
     }
 
     return(

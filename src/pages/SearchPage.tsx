@@ -97,7 +97,8 @@ function SearchPage() {
     const [selected, setSelected] = useState<SearchResult | null>(null)
     const [tab, setTab] = useState<Tab>('all')
 
-    const results = query ? findResults(query) : []
+    // an empty query matches everything, so a blank search lists all people and jobs
+    const results = findResults(query)
 
     const sendConnectionRequest = (person: PersonResult, text: string, attachments: MessageAttachment[]) => {
         appendMessage(person.name, 'me', text, [], attachments)
@@ -184,10 +185,8 @@ function SearchPage() {
     )
 
     let body
-    if (!query) {
-        body = <p className="search-empty">Type a name, company or job title in the search bar.</p>
-    } else if (counts[tab] === 0) {
-        body = <p className="search-empty">No results for '{query}'</p>
+    if (counts[tab] === 0) {
+        body = <p className="search-empty">{query ? `No results for '${query}'` : 'Nothing to show yet.'}</p>
     } else if (tab === 'people') {
         body = <ul className="search-results">{people.map(renderRow)}</ul>
     } else if (tab === 'jobs') {
@@ -203,22 +202,20 @@ function SearchPage() {
 
     return (
         <Layout>
-            {query && (
-                <div className="search-tabs" role="tablist" aria-label="Result type">
-                    {TABS.map(({ id, label }) => (
-                        <button
-                            key={id}
-                            type="button"
-                            role="tab"
-                            aria-selected={tab === id}
-                            className={tab === id ? 'search-tab search-tab--selected' : 'search-tab'}
-                            onClick={() => setTab(id)}
-                        >
-                            {label} <span className="search-tab-count">{counts[id]}</span>
-                        </button>
-                    ))}
-                </div>
-            )}
+            <div className="search-tabs" role="tablist" aria-label="Result type">
+                {TABS.map(({ id, label }) => (
+                    <button
+                        key={id}
+                        type="button"
+                        role="tab"
+                        aria-selected={tab === id}
+                        className={tab === id ? 'search-tab search-tab--selected' : 'search-tab'}
+                        onClick={() => setTab(id)}
+                    >
+                        {label} <span className="search-tab-count">{counts[id]}</span>
+                    </button>
+                ))}
+            </div>
 
             {body}
 
