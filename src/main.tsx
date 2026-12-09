@@ -25,7 +25,10 @@ const router = createBrowserRouter(
     { path: '/connections', element: <ConnectionsPage /> },
     { path: '/messages', element: <MessagePage /> },
     { path: '/search', element: <SearchPage /> },
+    { path: '/applications', element: <ApplicationsPage /> },
     { path: '/profile', element: <ProfilePage /> },
+    { path: '/profile/edit', element: <ProfileEditPage /> },
+    { path: '/people/:slug', element: <PersonProfilePage /> },
     { path: '/settings', element: <SettingsPage /> },
   ],
   { basename: import.meta.env.BASE_URL },
@@ -33,19 +36,6 @@ const router = createBrowserRouter(
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter  basename={import.meta.env.BASE_URL}>
-      <Routes>
-        <Route path="/" element={<LoginPage />} />
-        <Route path="/landing" element={<LandingPage />} />
-        <Route path="/connections" element={<ConnectionsPage />} />
-        <Route path="/messages" element={<MessagePage />} />
-        <Route path="/search" element={<SearchPage />} />
-        <Route path="/applications" element={<ApplicationsPage />} />
-        <Route path="/profile" element={<ProfilePage />} />
-        <Route path="/profile/edit" element={<ProfileEditPage />} />
-        <Route path="/people/:slug" element={<PersonProfilePage />} />
-        <Route path="/settings" element={<SettingsPage />} />
-      </Routes>
-    </BrowserRouter>
+    <RouterProvider router={router} />
   </StrictMode>,
 )
