@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { FaUserCircle } from 'react-icons/fa'
+import { FaBriefcase, FaUserCircle } from 'react-icons/fa'
 import Layout from '../components/Layout'
 import AddConnectionModal from '../components/AddConnectionModal'
 import ApplyJobModal from '../components/ApplyJobModal'
@@ -32,6 +32,14 @@ type JobResult = {
 }
 
 type SearchResult = PersonResult | JobResult
+
+type Tab = 'all' | 'people' | 'jobs'
+
+const TABS: { id: Tab; label: string }[] = [
+    { id: 'all', label: 'All' },
+    { id: 'people', label: 'People' },
+    { id: 'jobs', label: 'Jobs' },
+]
 
 type Job = Omit<JobResult, 'kind' | 'key' | 'applied'>
 
@@ -87,6 +95,7 @@ function SearchPage() {
     const [, setRevision] = useState(0)
     const [toast, setToast] = useState('')
     const [selected, setSelected] = useState<SearchResult | null>(null)
+    const [tab, setTab] = useState<Tab>('all')
 
     const results = query ? findResults(query) : []
 
@@ -119,61 +128,98 @@ function SearchPage() {
 
     const referralConnections = getAllConnections().map((connection) => connection.name)
 
+    const people = results.filter((result) => result.kind === 'person')
+    const jobResults = results.filter((result) => result.kind === 'job')
+    const counts: Record<Tab, number> = { all: results.length, people: people.length, jobs: jobResults.length }
+
+    const renderRow = (result: SearchResult) => (
+        <li key={result.key} className={result.kind === 'person' ? 'search-row search-row--person' : 'search-row search-row--job'}>
+            {result.kind === 'person'
+                ? <FaUserCircle className="search-avatar" aria-hidden="true" />
+                : <FaBriefcase className="search-avatar search-avatar--job" aria-hidden="true" />}
+            <div className="search-info">
+                <p className="search-name">
+                    {result.kind === 'person'
+                        ? (
+                            <Link to={`/people/${slugify(result.name)}`} className="search-profile-link">
+                                {result.name}
+                            </Link>
+                        )
+                        : result.name}
+                    {result.kind === 'person' && result.connected && (
+                        <span className="search-badge">Connected</span>
+                    )}
+                </p>
+                <p className="search-title">{result.title}</p>
+            </div>
+            {result.kind === 'person' && result.connected
+                ? (
+                    <Link
+                        to={`/messages?name=${encodeURIComponent(result.name)}`}
+                        className="search-action search-action--link"
+                    >
+                        Message
+                    </Link>
+                )
+                : (
+                    <button
+                        type="button"
+                        className={result.kind === 'job' ? 'search-action search-action--job' : 'search-action'}
+                        disabled={result.kind === 'job' ? result.applied : result.pending}
+                        onClick={() => setSelected(result)}
+                    >
+                        {result.kind === 'person'
+                            ? result.pending ? 'Request Pending' : 'Connect'
+                            : result.applied ? 'Applied' : 'Apply'}
+                    </button>
+                )}
+        </li>
+    )
+
+    const renderSection = (heading: string, items: SearchResult[]) => (
+        <section className="search-section" aria-labelledby={`search-heading-${heading.toLowerCase()}`}>
+            <h2 id={`search-heading-${heading.toLowerCase()}`} className="search-heading">{heading}</h2>
+            <ul className="search-results">{items.map(renderRow)}</ul>
+        </section>
+    )
+
     let body
     if (!query) {
         body = <p className="search-empty">Type a name, company or job title in the search bar.</p>
-    } else if (results.length === 0) {
+    } else if (counts[tab] === 0) {
         body = <p className="search-empty">No results for '{query}'</p>
+    } else if (tab === 'people') {
+        body = <ul className="search-results">{people.map(renderRow)}</ul>
+    } else if (tab === 'jobs') {
+        body = <ul className="search-results">{jobResults.map(renderRow)}</ul>
     } else {
         body = (
-            <ul className="search-results">
-                {results.map((result) => (
-                    <li key={result.key} className={result.kind === 'person' ? 'search-row search-row--person' : 'search-row'}>
-                        <FaUserCircle className="search-avatar" aria-hidden="true" />
-                        <div className="search-info">
-                            <p className="search-name">
-                                {result.kind === 'person'
-                                    ? (
-                                        <Link to={`/people/${slugify(result.name)}`} className="search-profile-link">
-                                            {result.name}
-                                        </Link>
-                                    )
-                                    : result.name}
-                                {result.kind === 'person' && result.connected && (
-                                    <span className="search-badge">Connected</span>
-                                )}
-                            </p>
-                            <p className="search-title">{result.title}</p>
-                        </div>
-                        {result.kind === 'person' && result.connected
-                            ? (
-                                <Link
-                                    to={`/messages?name=${encodeURIComponent(result.name)}`}
-                                    className="search-action search-action--link"
-                                >
-                                    Message
-                                </Link>
-                            )
-                            : (
-                                <button
-                                    type="button"
-                                    className="search-action"
-                                    disabled={result.kind === 'job' ? result.applied : result.pending}
-                                    onClick={() => setSelected(result)}
-                                >
-                                    {result.kind === 'person'
-                                        ? result.pending ? 'Request Pending' : 'Add Connection'
-                                        : result.applied ? 'Job Applied' : 'Apply for this job'}
-                                </button>
-                            )}
-                    </li>
-                ))}
-            </ul>
+            <>
+                {people.length > 0 && renderSection('People', people)}
+                {jobResults.length > 0 && renderSection('Jobs', jobResults)}
+            </>
         )
     }
 
     return (
         <Layout>
+            {query && (
+                <div className="search-tabs" role="tablist" aria-label="Result type">
+                    {TABS.map(({ id, label }) => (
+                        <button
+                            key={id}
+                            type="button"
+                            role="tab"
+                            aria-selected={tab === id}
+                            className={tab === id ? 'search-tab search-tab--selected' : 'search-tab'}
+                            onClick={() => setTab(id)}
+                        >
+                            {label} <span className="search-tab-count">{counts[id]}</span>
+                        </button>
+                    ))}
+                </div>
+            )}
+
             {body}
 
             {toast && <p className="search-toast" role="status">{toast}</p>}
