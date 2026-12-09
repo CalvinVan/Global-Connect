@@ -9,8 +9,30 @@ const MAX_PERSON_NAME_LENGTH = 60
 const MAX_STATUS_LENGTH = 120
 const MAX_SCHOOL_LENGTH = 120
 const MAX_RESUME_SIZE = 1024 * 1024
-const USERNAME_PATTERN = "[A-Za-z0-9_.-]+"
 const USERNAME_REGEX = /^[A-Za-z0-9_.-]+$/
+
+type RequiredField = "firstName" | "lastName" | "name" | "title"
+type FieldErrors = Partial<Record<RequiredField, string>>
+
+const FIELD_ORDER: RequiredField[] = ["firstName", "lastName", "name", "title"]
+const FIELD_IDS: Record<RequiredField, string> = {
+    firstName: "profile-first-name",
+    lastName: "profile-last-name",
+    name: "profile-username",
+    title: "profile-headline",
+}
+
+function validateField(field: RequiredField, rawValue: string): string {
+    const value = rawValue.trim()
+    switch (field) {
+        case "firstName": return value ? "" : "First name is required"
+        case "lastName": return value ? "" : "Last name is required"
+        case "title": return value ? "" : "Headline is required"
+        case "name":
+            if (!value) return "Username is required"
+            return USERNAME_REGEX.test(value) ? "" : "Username can only contain letters, numbers, _ . -"
+    }
+}
 
 function ProfileForm() {
     const { profile, saveProfile } = useProfile()
@@ -24,6 +46,37 @@ function ProfileForm() {
     const [experiences, setExperiences] = useState(profile.experiences.join("\n"))
     const [resume, setResume] = useState(profile.resume)
     const [message, setMessage] = useState("")
+    const [errors, setErrors] = useState<FieldErrors>({})
+
+    const values: Record<RequiredField, string> = { firstName, lastName, name, title }
+
+    function checkField(field: RequiredField, value: string) {
+        setErrors((current) => ({ ...current, [field]: validateField(field, value) }))
+    }
+
+    // Once a field shows an error, re-check on every keystroke so it clears as soon as it is fixed.
+    function changeField(field: RequiredField, value: string, set: (value: string) => void) {
+        set(value)
+        if (errors[field]) checkField(field, value)
+    }
+
+    function fieldProps(field: RequiredField) {
+        const error = errors[field]
+        return {
+            id: FIELD_IDS[field],
+            required: true,
+            "aria-invalid": Boolean(error),
+            "aria-describedby": error ? `${FIELD_IDS[field]}-error` : undefined,
+            onBlur: () => checkField(field, values[field]),
+        }
+    }
+
+    function fieldError(field: RequiredField) {
+        const error = errors[field]
+        return error ? (
+            <p id={`${FIELD_IDS[field]}-error`} className="profile-field-error">{error}</p>
+        ) : null
+    }
 
     function handlePictureChange(event: ChangeEvent<HTMLInputElement>) {
         const file = event.target.files?.[0]
@@ -90,12 +143,13 @@ function ProfileForm() {
             experiences: experiences.split("\n").map((experience) => experience.trim()).filter(Boolean),
             resume,
         }
-        if (!updatedProfile.name || !updatedProfile.firstName || !updatedProfile.lastName || !updatedProfile.title) {
-            setMessage("First name, last name, username, and status are required.")
-            return
-        }
-        if (!USERNAME_REGEX.test(updatedProfile.name)) {
-            setMessage("Username can contain only letters, numbers, underscores, hyphens, and periods.")
+        const nextErrors: FieldErrors = {}
+        for (const field of FIELD_ORDER) nextErrors[field] = validateField(field, values[field])
+        setErrors(nextErrors)
+        const firstInvalid = FIELD_ORDER.find((field) => nextErrors[field])
+        if (firstInvalid) {
+            setMessage("")
+            document.getElementById(FIELD_IDS[firstInvalid])?.focus()
             return
         }
         if (
@@ -125,7 +179,8 @@ function ProfileForm() {
             <Link to="/profile" className="pv-back-link">Back to profile</Link>
             <h1 className="profile-page-title">Edit your profile</h1>
             <p className="profile-page-intro">Personalize how you appear to your connections.</p>
-            <form className="profile-form" onSubmit={handleSubmit}>
+            <form className="profile-form" onSubmit={handleSubmit} noValidate>
+                <p className="profile-required-note"><span className="required-mark" aria-hidden="true">*</span> Required field</p>
                 <div className="profile-picture-preview">
                     {picture
                         ? <img src={picture} alt="Profile preview" />
@@ -147,54 +202,65 @@ function ProfileForm() {
                         </span>
                     )}
                 </label>
-                <label className="profile-field">
-                    First name
+                <div className="profile-field">
+                    <label htmlFor={FIELD_IDS.firstName}>
+                        First name <span className="required-mark" aria-hidden="true">*</span>
+                    </label>
                     <input
                         type="text"
                         value={firstName}
-                        onChange={(event) => setFirstName(event.target.value)}
+                        onChange={(event) => changeField("firstName", event.target.value, setFirstName)}
                         maxLength={MAX_PERSON_NAME_LENGTH}
-                        required
+                        {...fieldProps("firstName")}
                     />
-                </label>
-                <label className="profile-field">
-                    Last name
+                    {fieldError("firstName")}
+                </div>
+                <div className="profile-field">
+                    <label htmlFor={FIELD_IDS.lastName}>
+                        Last name <span className="required-mark" aria-hidden="true">*</span>
+                    </label>
                     <input
                         type="text"
                         value={lastName}
-                        onChange={(event) => setLastName(event.target.value)}
+                        onChange={(event) => changeField("lastName", event.target.value, setLastName)}
                         maxLength={MAX_PERSON_NAME_LENGTH}
-                        required
+                        {...fieldProps("lastName")}
                     />
-                </label>
-                <label className="profile-field">
-                    Username
+                    {fieldError("lastName")}
+                </div>
+                <div className="profile-field">
+                    <label htmlFor={FIELD_IDS.name}>
+                        Username <span className="required-mark" aria-hidden="true">*</span>
+                    </label>
                     <input
                         type="text"
                         value={name}
-                        onChange={(event) => setName(event.target.value)}
+                        onChange={(event) => changeField("name", event.target.value, setName)}
                         maxLength={MAX_NAME_LENGTH}
-                        pattern={USERNAME_PATTERN}
-                        title="Use only letters, numbers, underscores, hyphens, and periods."
-                        required
+                        {...fieldProps("name")}
                     />
                     <span className="profile-field-hint">
                         {name.length}/{MAX_NAME_LENGTH} characters. Shown as @{name || "username"}; use letters, numbers, _, -, and . only.
                     </span>
-                </label>
-                <label className="profile-field">
-                    Headline
+                    {fieldError("name")}
+                </div>
+                <div className="profile-field">
+                    <label htmlFor={FIELD_IDS.title}>
+                        Headline <span className="required-mark" aria-hidden="true">*</span>
+                    </label>
                     <input
                         type="text"
                         value={title}
-                        onChange={(event) => setTitle(event.target.value)}
+                        onChange={(event) => changeField("title", event.target.value, setTitle)}
                         placeholder="Full Stack Engineer at Company"
                         maxLength={MAX_STATUS_LENGTH}
+                        {...fieldProps("title")}
                     />
                     <span className="profile-field-hint">
                         {title.length}/{MAX_STATUS_LENGTH} characters.
                     </span>
-                </label>
+                    {fieldError("title")}
+                </div>
                 <label className="profile-field">
                     School
                     <input
