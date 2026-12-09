@@ -10,6 +10,8 @@ const MAX_STATUS_LENGTH = 120
 const MAX_SCHOOL_LENGTH = 120
 const MAX_RESUME_SIZE = 1024 * 1024
 const USERNAME_REGEX = /^[A-Za-z0-9_.-]+$/
+// Unicode-aware so names like "José", "Nguyễn" or "李" count as letters.
+const HAS_LETTER = /\p{L}/u
 
 type RequiredField = "firstName" | "lastName" | "name" | "title"
 type FieldErrors = Partial<Record<RequiredField, string>>
@@ -25,8 +27,12 @@ const FIELD_IDS: Record<RequiredField, string> = {
 function validateField(field: RequiredField, rawValue: string): string {
     const value = rawValue.trim()
     switch (field) {
-        case "firstName": return value ? "" : "First name is required"
-        case "lastName": return value ? "" : "Last name is required"
+        case "firstName":
+            if (!value) return "First name is required"
+            return HAS_LETTER.test(value) ? "" : "First name must include at least one letter"
+        case "lastName":
+            if (!value) return "Last name is required"
+            return HAS_LETTER.test(value) ? "" : "Last name must include at least one letter"
         case "title": return value ? "" : "Headline is required"
         case "name":
             if (!value) return "Username is required"
