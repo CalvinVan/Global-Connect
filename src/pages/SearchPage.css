@@ -153,3 +153,79 @@
     background: var(--action);
     color: var(--on-accent);
 }
+
+/* Tabs: All / People / Jobs */
+.search-tabs {
+    display: flex;
+    gap: 8px;
+    padding: 16px 20px 0;
+    border-bottom: 1px solid var(--hairline-strong);
+}
+
+.search-tab {
+    padding: 10px 20px;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: none;
+    color: var(--text-subtle);
+    font: inherit;
+    font-size: 1.125rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.search-tab:hover {
+    color: var(--text);
+}
+
+.search-tab--selected {
+    border-bottom-color: var(--action);
+    color: var(--text);
+    font-weight: 700;
+}
+
+.search-tab:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+}
+
+.search-tab-count {
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--text-subtle);
+}
+
+/* Grouped headings in the All tab */
+.search-heading {
+    margin: 0;
+    padding: 20px 20px 4px;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-subtle);
+}
+
+/* Jobs look different from people: briefcase icon and an outlined Apply button. */
+.search-avatar--job {
+    padding: 14px;
+    box-sizing: border-box;
+    border-radius: 12px;
+    background: var(--hover);
+}
+
+.search-action--job {
+    background: transparent;
+    border: 2px solid var(--action);
+    color: var(--action);
+}
+
+.search-action--job:hover {
+    background: var(--hover);
+}
+
+.search-action--job:disabled {
+    background: transparent;
+    border-color: var(--disabled-bg);
+    color: var(--text-subtle);
+}

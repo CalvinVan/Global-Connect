@@ -18,8 +18,11 @@ function Header() {
     function handleSearch(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault()
         const trimmed = query.trim()
-        if (!trimmed) return
-        navigate(`/search?q=${encodeURIComponent(trimmed)}`)
+        // a blank search lists everyone, so it still navigates
+        const target = trimmed ? `/search?q=${encodeURIComponent(trimmed)}` : '/search'
+        // searching again from the results page replaces that entry, so Back
+        // returns to the page you came from instead of stepping through old searches
+        navigate(target, { replace: pathname === '/search' })
     }
 
     return(
