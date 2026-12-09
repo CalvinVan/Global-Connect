@@ -170,8 +170,8 @@ function AddConnectionModal({ name, onSend, onClose }: AddConnectionModalProps) 
 
                 {sent ? (
                     <div className="modal-success" role="status">
-                        <p className="modal-success-title">Message sent!</p>
-                        <p>Your connection request was sent to {name}.</p>
+                        <p className="modal-success-title">Connection request sent</p>
+                        <p>Your intro message was sent to {name} with the request.</p>
                         {attachments.length > 0 && (
                             <div>
                                 <p>Files sent:</p>

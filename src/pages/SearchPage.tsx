@@ -4,7 +4,8 @@ import { FaUserCircle } from 'react-icons/fa'
 import Layout from '../components/Layout'
 import AddConnectionModal from '../components/AddConnectionModal'
 import ApplyJobModal from '../components/ApplyJobModal'
-import { addConnection, getAllConnections, isConnected } from '../connectionsStore'
+import { addConnection, getAllConnections, isConnected, isPending } from '../connectionsStore'
+import { addApplication, isApplied } from '../applicationsStore'
 import { appendMessage, type MessageAttachment } from '../messagesStore'
 import { getAllPeople, slugify } from '../peopleStore'
 import './SearchPage.css'
@@ -15,6 +16,7 @@ type PersonResult = {
     name: string
     title: string
     connected: boolean
+    pending: boolean
 }
 
 type JobResult = {
@@ -23,20 +25,32 @@ type JobResult = {
     name: string
     title: string
     description: string
+    experience: string
+    pay: string
+    location: string
     applied: boolean
 }
 
 type SearchResult = PersonResult | JobResult
 
-type Job = Omit<JobResult, 'kind' | 'key'>
+type Job = Omit<JobResult, 'kind' | 'key' | 'applied'>
 
 const jobs: Job[] = [
-    { name: "McDonald's", title: 'Team Member', description: 'Lorem Ipsum Burger Flipper Role', applied: false },
+    {
+        name: "McDonald's",
+        title: 'Team Member',
+        description: 'Take orders, prepare food and keep the restaurant clean during your shift.',
+        experience: 'Entry level',
+        pay: '$15 per hour',
+        location: 'Richardson, TX',
+    },
     {
         name: 'Hamburger Cheeseburger Bigmac Whopper',
         title: 'Hamburger Cheeseburger Bigmac Whopper',
-        description: 'Bigmac Bigmac Description',
-        applied: true,
+        description: 'Cook burgers on the grill and help the team during busy hours.',
+        experience: '1 year',
+        pay: '$17 per hour',
+        location: 'Dallas, TX',
     },
 ]
 
@@ -50,7 +64,7 @@ function findResults(query: string): SearchResult[] {
     const addPerson = (name: string, title: string) => {
         const key = slugify(name)
         if (people.has(key) || !matches(query, name, title)) return
-        people.set(key, { kind: 'person', key: `person-${key}`, name, title, connected: isConnected(name) })
+        people.set(key, { kind: 'person', key: `person-${key}`, name, title, connected: isConnected(name), pending: isPending(name) })
     }
     for (const connection of getAllConnections()) addPerson(connection.name, connection.title)
     for (const person of getAllPeople()) addPerson(person.name, person.headline)
@@ -58,7 +72,10 @@ function findResults(query: string): SearchResult[] {
     const personResults = [...people.values()].sort((a, b) => Number(b.connected) - Number(a.connected))
     const jobResults: JobResult[] = jobs
         .filter((job) => matches(query, job.name, job.title))
-        .map((job) => ({ ...job, kind: 'job', key: `job-${slugify(job.name)}-${slugify(job.title)}` }))
+        .map((job) => {
+            const key = `job-${slugify(job.name)}-${slugify(job.title)}`
+            return { ...job, kind: 'job', key, applied: isApplied(key) }
+        })
 
     return [...personResults, ...jobResults]
 }
@@ -68,14 +85,10 @@ function SearchPage() {
     const query = (searchParams.get('q') ?? '').trim()
 
     const [, setRevision] = useState(0)
-    const [appliedJobs, setAppliedJobs] = useState<Set<string>>(() => new Set())
+    const [toast, setToast] = useState('')
     const [selected, setSelected] = useState<SearchResult | null>(null)
 
-    const results = query
-        ? findResults(query).map((result) =>
-            result.kind === 'job' && appliedJobs.has(result.key) ? { ...result, applied: true } : result,
-        )
-        : []
+    const results = query ? findResults(query) : []
 
     const sendConnectionRequest = (person: PersonResult, text: string, attachments: MessageAttachment[]) => {
         appendMessage(person.name, 'me', text, [], attachments)
@@ -83,8 +96,25 @@ function SearchPage() {
         setRevision((n) => n + 1)
     }
 
-    const markApplied = (job: JobResult) => {
-        setAppliedJobs((previous) => new Set(previous).add(job.key))
+    const closeConnectionModal = (person: PersonResult) => {
+        if (isPending(person.name)) {
+            setToast(`Connection request sent to ${person.name}`)
+            setTimeout(() => setToast(''), 3000)
+        }
+        setSelected(null)
+    }
+
+    const markApplied = (job: JobResult, resumeName: string, referral: string) => {
+        addApplication({
+            jobKey: job.key,
+            company: job.name,
+            role: job.title,
+            resumeName,
+            referral,
+            date: new Date().toLocaleDateString(),
+            status: 'Submitted',
+        })
+        setRevision((n) => n + 1)
     }
 
     const referralConnections = getAllConnections().map((connection) => connection.name)
@@ -128,11 +158,11 @@ function SearchPage() {
                                 <button
                                     type="button"
                                     className="search-action"
-                                    disabled={result.kind === 'job' && result.applied}
+                                    disabled={result.kind === 'job' ? result.applied : result.pending}
                                     onClick={() => setSelected(result)}
                                 >
                                     {result.kind === 'person'
-                                        ? 'Add Connection'
+                                        ? result.pending ? 'Request Pending' : 'Add Connection'
                                         : result.applied ? 'Job Applied' : 'Apply for this job'}
                                 </button>
                             )}
@@ -146,11 +176,13 @@ function SearchPage() {
         <Layout>
             {body}
 
+            {toast && <p className="search-toast" role="status">{toast}</p>}
+
             {selected?.kind === 'person' && (
                 <AddConnectionModal
                     name={selected.name}
                     onSend={(text, attachments) => sendConnectionRequest(selected, text, attachments)}
-                    onClose={() => setSelected(null)}
+                    onClose={() => closeConnectionModal(selected)}
                 />
             )}
 
@@ -159,8 +191,11 @@ function SearchPage() {
                     company={selected.name}
                     role={selected.title}
                     description={selected.description}
+                    experience={selected.experience}
+                    pay={selected.pay}
+                    location={selected.location}
                     connections={referralConnections}
-                    onApply={() => markApplied(selected)}
+                    onApply={(resumeName, referral) => markApplied(selected, resumeName, referral)}
                     onClose={() => setSelected(null)}
                 />
             )}
