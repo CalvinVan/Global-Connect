@@ -54,3 +54,22 @@
     outline: 2px solid var(--accent-ring);
 }
 
+
+/* Quick Apply sits at the top of the form, apart from the full Apply button below. */
+.modal-quick-apply {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px;
+    border-radius: 12px;
+    background: var(--field-strong-bg);
+}
+
+/* Long resume file names wrap instead of widening the popup. */
+.modal-quick-apply .modal-hint {
+    flex: 1 1 200px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
