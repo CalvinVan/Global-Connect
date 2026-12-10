@@ -130,6 +130,19 @@ function ApplyJobModal({company, role, description, experience, pay, location, c
                 </div>
             ) : (
                 <>
+                <section className="modal-quick-apply" aria-label="Quick Apply">
+                    {profile.resume ? (
+                        <>
+                            <p className="modal-hint">Quick Apply will send your profile resume: {profile.resume.fileName}</p>
+                            <button type="button" className="modal-action" onClick={quickApply}>
+                                Quick Apply
+                            </button>
+                        </>
+                    ) : (
+                        <p className="modal-hint">Save a resume on your Profile page to use Quick Apply.</p>
+                    )}
+                </section>
+
                 <div>
                     <p className="modal-label">Description</p>
                     <p className="modal-description">{description}</p>
@@ -161,18 +174,7 @@ function ApplyJobModal({company, role, description, experience, pay, location, c
                     </select>
                 </label>
 
-                {profile.resume ? (
-                    <p className="modal-hint">Quick Apply will send your profile resume: {profile.resume.fileName}</p>
-                ) : (
-                    <p className="modal-hint">Save a resume on your Profile page to use Quick Apply.</p>
-                )}
-
                 <div className="modal-buttons">
-                    {profile.resume && (
-                        <button type="button" className="modal-action" onClick={quickApply}>
-                            Quick Apply
-                        </button>
-                    )}
                     <button
                         type="button"
                         className="modal-action"
